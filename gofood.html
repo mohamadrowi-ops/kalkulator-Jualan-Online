@@ -189,5 +189,21 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   render();
 })();
 </script>
-</body>
+
+  <script>
+/* Kirim tinggi halaman ke induk (blog) supaya iframe menyesuaikan otomatis */
+(function(){
+  var last=0;
+  function kirim(){
+    var h=Math.ceil(document.body.getBoundingClientRect().height);
+    if(h&&h!==last){last=h;try{parent.postMessage({type:'kalkulator-tinggi',height:h},'*')}catch(e){}}
+  }
+  window.addEventListener('load',kirim);
+  window.addEventListener('resize',kirim);
+  if(window.ResizeObserver)new ResizeObserver(kirim).observe(document.body);
+  setInterval(kirim,1000);
+  kirim();
+})();
+  </script>    
+  </body>  
 </html>

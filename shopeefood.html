@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Harga Jual ShopeeFood</title>
+<meta name="claude:search" content="Kalkulator harga jual ShopeeFood. Isi harga modal lalu atur biaya admin, operasional, iklan, dan keuntungan bersih dengan slider. Tampil sebagai kartu gelap dengan diagram donat berwarna yang menunjukkan porsi setiap biaya. Mirip kalkulator margin atau pricing calculator untuk jualan makanan online.">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#1c1f26;--muted:#6b7280;--line:#e3e6ea;--field:#eef0f4;--track:#d3d8df;--accent:#3d8fe0;
+--c-modal:#7ebcf5;--c-admin:#ff8f82;--c-ops:#ff5a14;--c-iklan:#a98af0;--c-untung:#4cc765;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1c1e;--card:#292a2d;--ink:#f1f2f4;--muted:#a9adb4;--line:#3a3c40;--field:#3b3d43;--track:#4c4f57;--accent:#a5d4ff;--c-modal:#a5d4ff;--c-admin:#ffa99f;--c-iklan:#b69cf5;--c-untung:#6dd47e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1c1e;--card:#292a2d;--ink:#f1f2f4;--muted:#a9adb4;--line:#3a3c40;--field:#3b3d43;--track:#4c4f57;--accent:#a5d4ff;--c-modal:#a5d4ff;--c-admin:#ffa99f;--c-iklan:#b69cf5;--c-untung:#6dd47e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Roboto","Segoe UI",system-ui,-apple-system,sans-serif;display:flex;justify-content:center;padding:20px 12px 40px}
+.card{width:100%;max-width:640px;background:var(--card);border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+.sec{padding:22px 28px}
+.sec+.sec{border-top:1px solid var(--line)}
+.lbl{font-size:.8rem;color:var(--muted);margin:0 0 4px}
+.price{font-size:1.9rem;font-weight:500;margin:0;letter-spacing:-.01em}
+.lbl-big{font-size:1rem;color:var(--muted);margin:0 0 10px}
+.stepper{display:flex;align-items:center;background:var(--field);border-radius:10px;padding:10px 14px;gap:8px}
+.stepper button{background:none;border:0;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer;padding:2px 8px;border-radius:6px}
+.stepper .pre{margin-left:auto;color:var(--muted)}
+.stepper input{width:7.5ch;background:none;border:0;color:var(--ink);font:inherit;font-size:1rem;text-align:right;padding:0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}
+.sl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sl-head label{color:var(--muted);font-size:.95rem}
+.sl-head output{font-weight:500;min-width:4ch;text-align:center}
+.ctl{display:flex;align-items:center;gap:2px}
+.pm{width:28px;height:28px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer;padding:0}
+.pm:hover:not(:disabled){background:var(--track)}
+.pm:disabled{opacity:.35;cursor:default}
+.pm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--f),var(--track) var(--f))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--f),var(--track) var(--f))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:0;margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:0}
+.chart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.donut{position:relative;width:100%;max-width:200px;margin:0 auto;aspect-ratio:1}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:15;transition:stroke-dasharray .35s ease,stroke-dashoffset .35s ease}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.center small{color:var(--muted);font-size:.8rem}
+.center b{font-size:1.15rem;font-weight:500}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.legend li{display:grid;grid-template-columns:10px 1fr;column-gap:8px;font-size:.82rem;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:50%;margin-top:5px}
+.legend strong{color:var(--ink);font-weight:500;font-size:.95rem}
+.legend em{font-style:normal;font-size:.75rem;color:var(--muted);margin-left:4px}
+.legend div{grid-column:2}
+@media (max-width:480px){.sec{padding:18px 18px}.sliders{grid-template-columns:1fr;gap:18px}.chart{grid-template-columns:1fr}.legend{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.donut circle{transition:none}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="Kalkulator harga jual ShopeeFood">
+<div class="sec">
+<p class="lbl">Harga jual ShopeeFood</p>
+<p class="price" id="harga" aria-live="polite">Rp 40.000</p>
+</div>
+
+<div class="sec">
+<p class="lbl-big" id="l-modal">Harga modal</p>
+<div class="stepper">
+<button type="button" id="min" aria-label="Kurangi harga modal">−</button>
+<span class="pre">Rp</span>
+<input id="modal" type="number" inputmode="numeric" min="0" step="1000" aria-labelledby="l-modal">
+<button type="button" id="plus" aria-label="Tambah harga modal">+</button>
+</div>
+</div>
+
+<div class="sec">
+<div class="sliders" id="sliders"></div>
+</div>
+
+<div class="sec">
+<div class="chart">
+<div class="donut">
+<svg viewBox="0 0 100 100" id="svg" role="img" aria-label="Diagram donat komposisi harga jual"></svg>
+<div class="center"><small>Margin kotor</small><b id="mk">50%</b></div>
+</div>
+<ul class="legend" id="legend"></ul>
+</div>
+</div>
+</main>
+
+<script>
+(function(){
+  var items=[
+    {k:'modal',t:'Harga modal',c:'var(--c-modal)'},
+    {k:'admin',t:'Biaya admin',c:'var(--c-admin)',s:1},
+    {k:'ops',t:'Biaya operasional',c:'var(--c-ops)',s:1},
+    {k:'iklan',t:'Biaya iklan',c:'var(--c-iklan)',s:1},
+    {k:'untung',t:'Keuntungan bersih',c:'var(--c-untung)',s:1}
+  ];
+  var st={modal:20000,admin:20,ops:10,iklan:5,untung:15};
+  var MAXSUM=95;
+  var $=function(id){return document.getElementById(id)};
+  var rp=function(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')};
+  var pc=function(n){return (Math.round(n*10)/10).toLocaleString('id-ID')+'%'};
+  var NS='http://www.w3.org/2000/svg';
+
+  // slider (keempat biaya)
+  var box=$('sliders'),rng={},out={},bt={};
+  items.filter(function(i){return i.s}).forEach(function(i){
+    var d=document.createElement('div');
+    d.innerHTML='<div class="sl-head"><label for="r-'+i.k+'">'+i.t+'</label><span class="ctl"><button type="button" class="pm" data-d="-1" aria-label="Kurangi '+i.t+'">−</button><output id="o-'+i.k+'" for="r-'+i.k+'"></output><button type="button" class="pm" data-d="1" aria-label="Tambah '+i.t+'">+</button></span></div>'+
+      '<input type="range" id="r-'+i.k+'" min="0" max="60" step="1">';
+    box.appendChild(d);
+    rng[i.k]=d.querySelector('input');out[i.k]=d.querySelector('output');bt[i.k]=d.querySelectorAll('.pm');
+    var setv=function(v){
+      var others=0;['admin','ops','iklan','untung'].forEach(function(k){if(k!==i.k)others+=st[k]});
+      st[i.k]=Math.max(0,Math.min(v,60,MAXSUM-others));render();
+    };
+    rng[i.k].addEventListener('input',function(){setv(+this.value)});
+    bt[i.k].forEach(function(b){b.addEventListener('click',function(){setv(st[i.k]+(+b.getAttribute('data-d')))})});
+  });
+
+  // donat
+  var svg=$('svg'),circ={};
+  var bg=document.createElementNS(NS,'circle');
+  bg.setAttribute('cx',50);bg.setAttribute('cy',50);bg.setAttribute('r',38);bg.style.stroke='var(--track)';bg.style.opacity='.35';
+  svg.appendChild(bg);
+  items.forEach(function(i){
+    var c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',50);c.setAttribute('cy',50);c.setAttribute('r',38);c.setAttribute('pathLength',100);
+    c.style.stroke=i.c;svg.appendChild(c);circ[i.k]=c;
+  });
+
+  // legenda
+  var lg=$('legend'),lv={};
+  items.forEach(function(i){
+    var li=document.createElement('li');
+    li.innerHTML='<i style="background:'+i.c+'"></i><div>'+i.t+'<br><strong></strong><em></em></div>';
+    lg.appendChild(li);lv[i.k]={a:li.querySelector('strong'),p:li.querySelector('em')};
+  });
+
+  function render(){
+    var sum=st.admin+st.ops+st.iklan+st.untung;
+    var pm=100-sum;
+    var harga=(st.modal||0)/(pm/100);
+    var pct={modal:pm,admin:st.admin,ops:st.ops,iklan:st.iklan,untung:st.untung};
+    $('harga').textContent=rp(harga);
+    $('mk').textContent=pc(sum);
+    var cum=0;
+    items.forEach(function(i){
+      var p=pct[i.k];
+      circ[i.k].setAttribute('stroke-dasharray',p+' '+(100-p));
+      circ[i.k].setAttribute('stroke-dashoffset',-cum);
+      cum+=p;
+      lv[i.k].a.textContent=rp(harga*p/100);
+      lv[i.k].p.textContent='('+pc(p)+')';
+      if(rng[i.k]){
+        rng[i.k].value=p;out[i.k].textContent=Math.round(p)+'%';
+        rng[i.k].style.setProperty('--f',(p/60*100)+'%');
+        bt[i.k][0].disabled=p<=0;
+        bt[i.k][1].disabled=p>=Math.min(60,MAXSUM-(sum-p));
+      }
+    });
+    if(document.activeElement!==$('modal'))$('modal').value=st.modal;
+  }
+
+  $('modal').addEventListener('input',function(){st.modal=Math.max(0,parseFloat(this.value)||0);render()});
+  $('modal').addEventListener('blur',function(){this.value=st.modal});
+  $('plus').addEventListener('click',function(){st.modal+=1000;render()});
+  $('min').addEventListener('click',function(){st.modal=Math.max(0,st.modal-1000);render()});
+  render();
+})();
+</script>
+</body>
+</html>

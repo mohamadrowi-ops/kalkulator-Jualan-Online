@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Harga Jual GrabFood</title>
+<meta name="claude:search" content="Kalkulator harga jual GrabFood. Isi harga modal, atur komisi Grab, biaya operasional dan kemasan, budget iklan atau promo, keuntungan bersih, biaya tetap, dan pembulatan ke atas dengan slider serta tombol plus minus. Hasilnya tampil bersama diagram donat berwarna yang menunjukkan porsi setiap biaya.">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#1c1f26;--muted:#6b7280;--line:#e3e6ea;--field:#eef0f4;--track:#d3d8df;--accent:#3d8fe0;
+--c-modal:#7ebcf5;--c-admin:#ff8f82;--c-ops:#ff5a14;--c-iklan:#a98af0;--c-untung:#4cc765;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1c1e;--card:#292a2d;--ink:#f1f2f4;--muted:#a9adb4;--line:#3a3c40;--field:#3b3d43;--track:#4c4f57;--accent:#a5d4ff;--c-modal:#a5d4ff;--c-admin:#ffa99f;--c-iklan:#b69cf5;--c-untung:#6dd47e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1c1e;--card:#292a2d;--ink:#f1f2f4;--muted:#a9adb4;--line:#3a3c40;--field:#3b3d43;--track:#4c4f57;--accent:#a5d4ff;--c-modal:#a5d4ff;--c-admin:#ffa99f;--c-iklan:#b69cf5;--c-untung:#6dd47e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Roboto","Segoe UI",system-ui,-apple-system,sans-serif;display:flex;justify-content:center;padding:20px 12px 40px}
+.card{width:100%;max-width:640px;background:var(--card);border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+.sec{padding:22px 28px}
+.sec+.sec{border-top:1px solid var(--line)}
+.lbl{font-size:.8rem;color:var(--muted);margin:0 0 4px}
+.price{font-size:1.9rem;font-weight:500;margin:0;letter-spacing:-.01em}
+.lbl-big{font-size:1rem;color:var(--muted);margin:0 0 10px}
+.stepper{display:flex;align-items:center;background:var(--field);border-radius:10px;padding:10px 14px;gap:8px}
+.stepper button{background:none;border:0;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer;padding:2px 8px;border-radius:6px}
+.stepper .pre{margin-left:auto;color:var(--muted)}
+.stepper input{width:7.5ch;background:none;border:0;color:var(--ink);font:inherit;font-size:1rem;text-align:right;padding:0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}
+.sl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sl-head label{color:var(--muted);font-size:.95rem}
+.sl-head output{font-weight:500;min-width:4ch;text-align:center}
+.ctl{display:flex;align-items:center;gap:2px}
+.pm{width:28px;height:28px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer;padding:0}
+.pm:hover:not(:disabled){background:var(--track)}
+.pm:disabled{opacity:.35;cursor:default}
+.pm:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--f),var(--track) var(--f))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--f),var(--track) var(--f))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:0;margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:0}
+.chart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.donut{position:relative;width:100%;max-width:200px;margin:0 auto;aspect-ratio:1}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:15;transition:stroke-dasharray .35s ease,stroke-dashoffset .35s ease}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.center small{color:var(--muted);font-size:.8rem}
+.center b{font-size:1.15rem;font-weight:500}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.legend li{display:grid;grid-template-columns:10px 1fr;column-gap:8px;font-size:.82rem;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:50%;margin-top:5px}
+.legend strong{color:var(--ink);font-weight:500;font-size:.95rem}
+.legend em{font-style:normal;font-size:.75rem;color:var(--muted);margin-left:4px}
+.legend div{grid-column:2}
+@media (max-width:480px){.sec{padding:18px 18px}.sliders{grid-template-columns:1fr;gap:18px}.chart{grid-template-columns:1fr}.legend{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.donut circle{transition:none}}
+
+:root{--c-tambah:#e6a700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-tambah:#ffd166}}
+:root[data-theme="dark"]{--c-tambah:#ffd166}
+.sub{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.sub b{color:var(--ink);font-weight:500}
+select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:0;border-radius:10px;padding:11px 12px}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;align-items:start}
+.note{font-size:.8rem;color:var(--muted);margin:16px 0 0;text-align:center}
+@media (max-width:480px){.extra{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="card" aria-label="Kalkulator harga jual GrabFood">
+<div class="sec">
+<p class="lbl">Harga jual GrabFood (dibulatkan ke atas)</p>
+<p class="price" id="harga" aria-live="polite">Rp 0</p>
+<p class="sub" id="s1"></p>
+<p class="sub" id="s2"></p>
+</div>
+<div class="sec" id="s-modal"></div>
+<div class="sec"><div class="sliders" id="sliders"></div></div>
+<div class="sec"><div class="extra" id="extra"></div></div>
+<div class="sec">
+<div class="chart">
+<div class="donut">
+<svg viewBox="0 0 100 100" id="svg" role="img" aria-label="Diagram donat komposisi harga jual"></svg>
+<div class="center"><small>Margin kotor</small><b id="mk">50%</b></div>
+</div>
+<ul class="legend" id="legend"></ul>
+</div>
+<p class="note">Harga jual = (modal + biaya tetap) ÷ (100% − total persen komisi, operasional, iklan, dan untung). Komisi 30% hanyalah angka contoh. Ganti dengan tarif di aplikasi GrabMerchant Anda. Biaya tetap boleh dibiarkan 0 kalau tidak ada.</p>
+</div>
+</main>
+<script>
+(function(){
+  var cost=[
+    {k:'layanan',t:'Komisi GrabFood',c:'var(--c-admin)'},
+    {k:'ops',t:'Operasional dan kemasan',c:'var(--c-ops)'},
+    {k:'program',t:'Budget iklan / promo Grab',c:'var(--c-iklan)'},
+    {k:'untung',t:'Keuntungan bersih',c:'var(--c-untung)'}
+  ];
+  var seg=[{k:'modal',t:'Harga modal',c:'var(--c-modal)'},{k:'tambah',t:'Biaya tetap per pesanan',c:'var(--c-tambah)'}].concat(cost);
+  var st={modal:20000,tambah:0,bulat:500,diskon:0,layanan:30,program:5,ops:5,untung:15};
+  var MAXSUM=95,MAX={layanan:60,program:60,ops:60,untung:60,diskon:70};
+  var $=function(id){return document.getElementById(id)};
+  var rp=function(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')};
+  var pc=function(n){return (Math.round(n*10)/10).toLocaleString('id-ID')+'%'};
+  var NS='http://www.w3.org/2000/svg';
+  var rng={},out={},bt={},inS={},inputs={};
+
+  function slider(parent,i,inSum){
+    var d=document.createElement('div');
+    d.innerHTML='<div class="sl-head"><label for="r-'+i.k+'">'+i.t+'</label><span class="ctl"><button type="button" class="pm" aria-label="Kurangi '+i.t+'">−</button><output for="r-'+i.k+'"></output><button type="button" class="pm" aria-label="Tambah '+i.t+'">+</button></span></div><input type="range" id="r-'+i.k+'" min="0" max="'+MAX[i.k]+'" step="1">';
+    parent.appendChild(d);
+    var k=i.k;
+    rng[k]=d.querySelector('input');out[k]=d.querySelector('output');bt[k]=d.querySelectorAll('.pm');inS[k]=inSum;
+    var setv=function(v){
+      var others=0;if(inSum)cost.forEach(function(x){if(x.k!==k)others+=st[x.k]});
+      st[k]=Math.max(0,Math.min(v,MAX[k],inSum?MAXSUM-others:MAX[k]));render();
+    };
+    rng[k].addEventListener('input',function(){setv(+this.value)});
+    bt[k][0].addEventListener('click',function(){setv(st[k]-1)});
+    bt[k][1].addEventListener('click',function(){setv(st[k]+1)});
+  }
+  function stepper(parent,label,key,step){
+    var d=document.createElement('div');
+    d.innerHTML='<p class="lbl-big" id="l-'+key+'">'+label+'</p><div class="stepper"><button type="button" aria-label="Kurangi '+label+'">−</button><span class="pre">Rp</span><input type="number" inputmode="numeric" min="0" step="'+step+'" aria-labelledby="l-'+key+'"><button type="button" aria-label="Tambah '+label+'">+</button></div>';
+    parent.appendChild(d);
+    var inp=d.querySelector('input'),b=d.querySelectorAll('button');
+    inp.addEventListener('input',function(){st[key]=Math.max(0,parseFloat(this.value)||0);render()});
+    inp.addEventListener('blur',function(){this.value=st[key]});
+    b[0].addEventListener('click',function(){st[key]=Math.max(0,st[key]-step);render()});
+    b[1].addEventListener('click',function(){st[key]+=step;render()});
+    inputs[key]=inp;
+  }
+
+  stepper($('s-modal'),'Harga modal','modal',1000);
+  cost.forEach(function(i){slider($('sliders'),i,true)});
+  var ex=$('extra');
+  stepper(ex,'Biaya tetap per pesanan','tambah',500);
+  var sd=document.createElement('div');
+  sd.innerHTML='<label class="lbl-big" for="bulat" style="display:block">Pembulatan ke atas</label><select id="bulat"><option value="100">Kelipatan Rp100</option><option value="500">Kelipatan Rp500</option><option value="1000">Kelipatan Rp1.000</option></select>';
+  ex.appendChild(sd);
+  $('bulat').value=st.bulat;
+  $('bulat').addEventListener('change',function(){st.bulat=+this.value;render()});
+  slider(ex,{k:'diskon',t:'Diskon promo'},false);
+
+  var svg=$('svg'),circ={};
+  var bg=document.createElementNS(NS,'circle');
+  bg.setAttribute('cx',50);bg.setAttribute('cy',50);bg.setAttribute('r',38);bg.style.stroke='var(--track)';bg.style.opacity='.35';
+  svg.appendChild(bg);
+  var lg=$('legend'),lv={};
+  seg.forEach(function(i){
+    var c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',50);c.setAttribute('cy',50);c.setAttribute('r',38);c.setAttribute('pathLength',100);
+    c.style.stroke=i.c;svg.appendChild(c);circ[i.k]=c;
+    var li=document.createElement('li');
+    li.innerHTML='<i style="background:'+i.c+'"></i><div>'+i.t+'<br><strong></strong><em></em></div>';
+    lg.appendChild(li);lv[i.k]={a:li.querySelector('strong'),p:li.querySelector('em')};
+  });
+
+  function render(){
+    var sum=0;cost.forEach(function(x){sum+=st[x.k]});
+    var h=(st.modal+st.tambah)/((100-sum)/100);
+    var u=st.bulat||1,up=function(x){return Math.ceil(x/u-1e-9)*u};
+    var hb=up(h),hp=h/(1-st.diskon/100),hpb=up(hp);
+    $('harga').textContent=rp(hb);
+    $('s1').innerHTML='Hitungan asli <b>'+rp(h)+'</b>. Selisih pembulatan <b>+'+rp(hb-h)+'</b> menjadi tambahan untung.';
+    $('s2').innerHTML='Jika ikut promo diskon '+st.diskon+'%: pasang <b>'+rp(hpb)+'</b> (hitungan '+rp(hp)+').';
+    var pct={modal:st.modal/h*100,tambah:st.tambah/h*100};
+    cost.forEach(function(x){pct[x.k]=st[x.k]});
+    $('mk').textContent=pc(100-pct.modal);
+    var cum=0;
+    seg.forEach(function(i){
+      var p=pct[i.k];
+      circ[i.k].setAttribute('stroke-dasharray',p+' '+(100-p));
+      circ[i.k].setAttribute('stroke-dashoffset',-cum);
+      cum+=p;
+      lv[i.k].a.textContent=rp(h*p/100);
+      lv[i.k].p.textContent='('+pc(p)+')';
+    });
+    Object.keys(rng).forEach(function(k){
+      var p=st[k],lim=Math.min(MAX[k],inS[k]?MAXSUM-(sum-p):MAX[k]);
+      rng[k].value=p;out[k].textContent=p+'%';
+      rng[k].style.setProperty('--f',(p/MAX[k]*100)+'%');
+      bt[k][0].disabled=p<=0;bt[k][1].disabled=p>=lim;
+    });
+    Object.keys(inputs).forEach(function(k){if(document.activeElement!==inputs[k])inputs[k].value=st[k]});
+  }
+  render();
+})();
+</script>
+</body>
+</html>
